@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+/data
+lavalink/*.jar
+lavalink/logs
+lavalink/plugins
+/test

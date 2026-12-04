@@ -1,0 +1,803 @@
+[
+  {
+    "name": "afk",
+    "description": "Let people know you're away when they ping you",
+    "category": "community",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "birthday",
+    "description": "Birthdays in this server",
+    "category": "community",
+    "subcommands": [
+      "set",
+      "show",
+      "upcoming",
+      "remove"
+    ],
+    "staff": false
+  },
+  {
+    "name": "boosterrole",
+    "description": "Your own role with a custom name and color, for boosters",
+    "category": "community",
+    "subcommands": [
+      "set",
+      "remove"
+    ],
+    "staff": false
+  },
+  {
+    "name": "giveaway",
+    "description": "Run giveaways",
+    "category": "community",
+    "subcommands": [
+      "start",
+      "end",
+      "reroll"
+    ],
+    "staff": true
+  },
+  {
+    "name": "invites",
+    "description": "Who invited who",
+    "category": "community",
+    "subcommands": [
+      "show",
+      "leaderboard"
+    ],
+    "staff": false
+  },
+  {
+    "name": "panel",
+    "description": "Post role pickers, ticket buttons and verification",
+    "category": "community",
+    "subcommands": [
+      "buttons",
+      "dropdown",
+      "tickets",
+      "verify",
+      "reaction add",
+      "reaction remove",
+      "reaction list"
+    ],
+    "staff": true
+  },
+  {
+    "name": "suggest",
+    "description": "Suggest something for the server",
+    "category": "community",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "suggestion",
+    "description": "Approve or deny a suggestion",
+    "category": "community",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "tag",
+    "description": "Saved replies for your server",
+    "category": "community",
+    "subcommands": [
+      "show",
+      "list",
+      "create",
+      "edit",
+      "delete"
+    ],
+    "staff": false
+  },
+  {
+    "name": "balance",
+    "description": "See how many coins someone has",
+    "category": "economy",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "bank",
+    "description": "Keep your coins safe, or trade them for XP",
+    "category": "economy",
+    "subcommands": [
+      "deposit",
+      "withdraw",
+      "buyxp",
+      "sellxp"
+    ],
+    "staff": false
+  },
+  {
+    "name": "daily",
+    "description": "Claim your daily coins, more if you keep a streak",
+    "category": "economy",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "earn",
+    "description": "Other ways to make money",
+    "category": "economy",
+    "subcommands": [
+      "beg",
+      "crime",
+      "fish",
+      "hunt"
+    ],
+    "staff": false
+  },
+  {
+    "name": "eco",
+    "description": "Manage the server economy",
+    "category": "economy",
+    "subcommands": [
+      "give",
+      "take",
+      "set",
+      "reset",
+      "currency"
+    ],
+    "staff": true
+  },
+  {
+    "name": "gamble",
+    "description": "Bet your coins",
+    "category": "economy",
+    "subcommands": [
+      "coinflip",
+      "slots",
+      "roulette",
+      "blackjack",
+      "crash",
+      "highlow",
+      "mines"
+    ],
+    "staff": false
+  },
+  {
+    "name": "item",
+    "description": "Your items",
+    "category": "economy",
+    "subcommands": [
+      "inventory",
+      "use",
+      "give"
+    ],
+    "staff": false
+  },
+  {
+    "name": "lottery",
+    "description": "A weekly lottery, the winner takes the whole pot",
+    "category": "economy",
+    "subcommands": [
+      "info",
+      "buy",
+      "start",
+      "stop"
+    ],
+    "staff": false
+  },
+  {
+    "name": "pay",
+    "description": "Give some of your coins to someone",
+    "category": "economy",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "richest",
+    "description": "The 10 richest people in this server, wallet and bank together",
+    "category": "economy",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "rob",
+    "description": "Try to steal from someone's wallet",
+    "category": "economy",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "shop",
+    "description": "Buy and sell items and roles",
+    "category": "economy",
+    "subcommands": [
+      "list",
+      "buy",
+      "sell",
+      "add",
+      "remove"
+    ],
+    "staff": false
+  },
+  {
+    "name": "work",
+    "description": "Work a shift for some coins, once an hour",
+    "category": "economy",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "8ball",
+    "description": "Ask the magic 8ball a question",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "action",
+    "description": "Hug, pat, slap and more with a gif",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "choose",
+    "description": "Let the bot pick for you",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "coinflip",
+    "description": "Flip a coin",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "game",
+    "description": "Play a minigame",
+    "category": "fun",
+    "subcommands": [
+      "tictactoe",
+      "connect4",
+      "hangman",
+      "wordle",
+      "memory",
+      "battleship",
+      "minesweeper",
+      "typerace"
+    ],
+    "staff": false
+  },
+  {
+    "name": "image",
+    "description": "Get a random picture",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "joke",
+    "description": "A joke, dad joke, random fact or quote",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "marry",
+    "description": "Get married in this server",
+    "category": "fun",
+    "subcommands": [
+      "propose",
+      "status",
+      "divorce"
+    ],
+    "staff": false
+  },
+  {
+    "name": "party",
+    "description": "Party games for the chat",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "pet",
+    "description": "Adopt and look after a virtual pet",
+    "category": "fun",
+    "subcommands": [
+      "adopt",
+      "feed",
+      "play",
+      "status",
+      "rename",
+      "release"
+    ],
+    "staff": false
+  },
+  {
+    "name": "poll",
+    "description": "Start a poll",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "rate",
+    "description": "Rate anything out of 10",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "roll",
+    "description": "Roll a die",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "rps",
+    "description": "Play rock paper scissors against the bot",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "ship",
+    "description": "Check how compatible two people are",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "text",
+    "description": "Mess with some text",
+    "category": "fun",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "trivia",
+    "description": "Trivia questions and the server leaderboard",
+    "category": "fun",
+    "subcommands": [
+      "play",
+      "leaderboard"
+    ],
+    "staff": false
+  },
+  {
+    "name": "leaderboard",
+    "description": "See who has the most XP in this server",
+    "category": "leveling",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "rank",
+    "description": "See your level and XP",
+    "category": "leveling",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "xp",
+    "description": "Change people's XP",
+    "category": "leveling",
+    "subcommands": [
+      "give",
+      "take",
+      "set",
+      "reset"
+    ],
+    "staff": true
+  },
+  {
+    "name": "ban",
+    "description": "Ban someone, optionally for a set time",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "case",
+    "description": "Look up moderation cases",
+    "category": "moderation",
+    "subcommands": [
+      "view",
+      "reason",
+      "history"
+    ],
+    "staff": true
+  },
+  {
+    "name": "clearwarn",
+    "description": "Remove one or all of someone's warnings",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "kick",
+    "description": "Kick someone from the server",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "lock",
+    "description": "Stop everyone from sending messages in a channel or the whole server",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "massban",
+    "description": "Ban a list of user IDs at once, for raids",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "nick",
+    "description": "Change or reset someone's nickname",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "note",
+    "description": "Private staff notes about members",
+    "category": "moderation",
+    "subcommands": [
+      "add",
+      "list",
+      "delete"
+    ],
+    "staff": true
+  },
+  {
+    "name": "purge",
+    "description": "Bulk delete recent messages in this channel",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "role",
+    "description": "Give or take a role",
+    "category": "moderation",
+    "subcommands": [
+      "add",
+      "remove"
+    ],
+    "staff": true
+  },
+  {
+    "name": "slowmode",
+    "description": "Set how long people wait between messages",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "timeout",
+    "description": "Stop someone from talking for a while",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "unban",
+    "description": "Unban someone",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "unlock",
+    "description": "Undo a channel lock or a server lockdown",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "untimeout",
+    "description": "Remove someone's timeout early",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "warn",
+    "description": "Give someone a warning",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "warnings",
+    "description": "See someone's warnings",
+    "category": "moderation",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "music",
+    "description": "Play music in voice",
+    "category": "music",
+    "subcommands": [
+      "play",
+      "queue",
+      "nowplaying",
+      "skip",
+      "pause",
+      "stop",
+      "volume",
+      "loop",
+      "shuffle",
+      "remove"
+    ],
+    "staff": false
+  },
+  {
+    "name": "announce",
+    "description": "Send or schedule messages as the bot",
+    "category": "settings",
+    "subcommands": [
+      "say",
+      "embed",
+      "schedule",
+      "list",
+      "cancel"
+    ],
+    "staff": true
+  },
+  {
+    "name": "config",
+    "description": "Change the bot's settings for this server",
+    "category": "settings",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "feeds",
+    "description": "Post new videos, streams, Reddit posts and free games automatically",
+    "category": "settings",
+    "subcommands": [
+      "add",
+      "list",
+      "remove"
+    ],
+    "staff": true
+  },
+  {
+    "name": "levelrewards",
+    "description": "Give roles to people when they reach a level",
+    "category": "settings",
+    "subcommands": [
+      "add",
+      "remove",
+      "list"
+    ],
+    "staff": true
+  },
+  {
+    "name": "setup",
+    "description": "Set up server features",
+    "category": "settings",
+    "subcommands": [
+      "punishments add",
+      "punishments remove",
+      "punishments list",
+      "autodelete set",
+      "autodelete remove",
+      "autodelete list",
+      "stats create",
+      "stats remove",
+      "tempvoice create",
+      "tempvoice disable",
+      "channelgame set",
+      "channelgame remove",
+      "channelgame list",
+      "xpmultiplier set",
+      "xpmultiplier remove",
+      "xpmultiplier list",
+      "doublexp start",
+      "doublexp stop",
+      "doublexp status",
+      "prefix set",
+      "prefix off",
+      "commands disable",
+      "commands enable",
+      "commands list"
+    ],
+    "staff": true
+  },
+  {
+    "name": "avatar",
+    "description": "Show someone's avatar",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "banner",
+    "description": "Show someone's profile banner",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "botinfo",
+    "description": "Show info about the bot",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "calc",
+    "description": "Do some math",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "channelinfo",
+    "description": "Show info about a channel",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "convert",
+    "description": "Convert units or currencies",
+    "category": "utility",
+    "subcommands": [
+      "units",
+      "currency"
+    ],
+    "staff": false
+  },
+  {
+    "name": "define",
+    "description": "Look up a word in the dictionary",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "emoji",
+    "description": "Show a custom emoji full size",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "feedback",
+    "description": "Send a bug report or idea to the bot's developer",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "firstmessage",
+    "description": "Jump to the first message in a channel",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "help",
+    "description": "Browse commands or look one up",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "lookup",
+    "description": "Look something up online",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "ping",
+    "description": "Check the bot's latency",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "remind",
+    "description": "Reminders for later",
+    "category": "utility",
+    "subcommands": [
+      "set",
+      "list",
+      "cancel"
+    ],
+    "staff": false
+  },
+  {
+    "name": "roleinfo",
+    "description": "Show info about a role",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "serverinfo",
+    "description": "Show info about this server",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "snipe",
+    "description": "See the last deleted or edited message in this channel",
+    "category": "utility",
+    "subcommands": [],
+    "staff": true
+  },
+  {
+    "name": "stats",
+    "description": "Server statistics",
+    "category": "utility",
+    "subcommands": [
+      "members",
+      "activity"
+    ],
+    "staff": false
+  },
+  {
+    "name": "timestamp",
+    "description": "Make a Discord timestamp that shows in everyone's own timezone",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "todo",
+    "description": "Your personal todo list",
+    "category": "utility",
+    "subcommands": [
+      "list",
+      "add",
+      "done",
+      "undo",
+      "remove",
+      "clear"
+    ],
+    "staff": false
+  },
+  {
+    "name": "tools",
+    "description": "Small handy tools",
+    "category": "utility",
+    "subcommands": [
+      "qr",
+      "shorten",
+      "color"
+    ],
+    "staff": false
+  },
+  {
+    "name": "translate",
+    "description": "Translate some text",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "userinfo",
+    "description": "Show info about a user",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  },
+  {
+    "name": "weather",
+    "description": "Current weather and a short forecast",
+    "category": "utility",
+    "subcommands": [],
+    "staff": false
+  }
+]

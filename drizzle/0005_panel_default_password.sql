@@ -1,0 +1,1 @@
+ALTER TABLE `panel_users` ADD `default_password` integer DEFAULT false NOT NULL;
