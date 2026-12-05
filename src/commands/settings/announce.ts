@@ -10,6 +10,7 @@ type Guild = ChatInputCommandInteraction<"cached">;
 
 const MAX_SCHEDULED = 25;
 const MIN_REPEAT = 10 * 60_000;
+const MAX_TIME = 365 * 86_400_000;
 
 function targetChannel(interaction: Guild) {
     const channel = interaction.options.getChannel("channel") ?? interaction.channel;
@@ -62,8 +63,8 @@ async function schedule(interaction: Guild) {
         return;
     }
 
-    if(!delay || (rawRepeat && (!repeat || repeat < MIN_REPEAT))) {
-        await replyNotice(interaction, "Use times like `30m`, `2h` or `1d`. Repeats need to be at least `10m` apart.");
+    if(!delay || delay > MAX_TIME || (rawRepeat && (!repeat || repeat < MIN_REPEAT || repeat > MAX_TIME))) {
+        await replyNotice(interaction, "Use times like `30m`, `2h` or `1d`, up to `365d`. Repeats need to be at least `10m` apart.");
         return;
     }
 
