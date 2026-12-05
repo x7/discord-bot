@@ -73,6 +73,12 @@ const byId = new Map(items.map(item => [item.id, item]));
 
 export const getItem = (id: string) => byId.get(id);
 
+export function findItem(input: string) {
+    const wanted = input.replace(/^item:/, "").trim().toLowerCase();
+
+    return byId.get(wanted) ?? items.find(item => item.name.toLowerCase() === wanted || item.id === wanted.replace(/\s+/g, "_"));
+}
+
 export const itemLabel = (id: string) => {
     const item = byId.get(id);
 

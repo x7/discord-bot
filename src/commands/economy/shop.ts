@@ -5,7 +5,7 @@ import { defineCommand } from "../../types.js";
 import { cardMessage } from "../../utils/card.js";
 import { GREEN } from "../../utils/colors.js";
 import { coins } from "../../utils/economy.js";
-import { getItem, itemLabel, items } from "../../utils/items.js";
+import { findItem, itemLabel, items } from "../../utils/items.js";
 import { GuildInteraction, roleProblem } from "../../utils/moderation.js";
 
 const MAX_ROLES = 25;
@@ -81,15 +81,15 @@ async function charge(interaction: GuildInteraction, price: number) {
 }
 
 async function buy(interaction: GuildInteraction) {
-    const [kind, id] = interaction.options.getString("item", true).split(":");
+    const raw = interaction.options.getString("item", true);
     const amount = interaction.options.getInteger("amount") ?? 1;
 
-    if(kind === "role") {
-        await buyRole(interaction, Number(id));
+    if(raw.startsWith("role:")) {
+        await buyRole(interaction, Number(raw.slice(5)));
         return;
     }
 
-    const item = getItem(id);
+    const item = findItem(raw);
 
     if(!item?.price) {
         await replyNotice(interaction, "That isn't for sale, pick something from the list.");
@@ -106,8 +106,7 @@ async function buy(interaction: GuildInteraction) {
 }
 
 async function sell(interaction: GuildInteraction) {
-    const raw = interaction.options.getString("item", true);
-    const item = getItem(raw.replace(/^item:/, ""));
+    const item = findItem(interaction.options.getString("item", true));
     const amount = interaction.options.getInteger("amount") ?? 1;
 
     if(!item) {

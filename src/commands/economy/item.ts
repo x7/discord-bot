@@ -5,7 +5,7 @@ import { defineCommand } from "../../types.js";
 import { cardMessage } from "../../utils/card.js";
 import { GREEN } from "../../utils/colors.js";
 import { coins } from "../../utils/economy.js";
-import { getItem, itemLabel } from "../../utils/items.js";
+import { findItem, getItem, itemLabel } from "../../utils/items.js";
 import { GuildInteraction } from "../../utils/moderation.js";
 
 async function inventory(interaction: GuildInteraction) {
@@ -23,7 +23,7 @@ async function inventory(interaction: GuildInteraction) {
 }
 
 async function use(interaction: GuildInteraction) {
-    const item = getItem(interaction.options.getString("item", true));
+    const item = findItem(interaction.options.getString("item", true));
 
     if(!item?.use) {
         await replyNotice(interaction, item ? `${item.name} isn't something you use, ${item.description.toLowerCase()}.` : "That isn't an item.");
@@ -42,7 +42,7 @@ async function use(interaction: GuildInteraction) {
 
 async function give(interaction: GuildInteraction) {
     const target = interaction.options.getUser("user", true);
-    const item = getItem(interaction.options.getString("item", true));
+    const item = findItem(interaction.options.getString("item", true));
     const amount = interaction.options.getInteger("amount") ?? 1;
 
     if(!item || target.bot || target.id === interaction.user.id) {
