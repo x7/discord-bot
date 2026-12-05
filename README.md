@@ -11,7 +11,7 @@ Built with [discord.js](https://discord.js.org) v14 and TypeScript.
 - **Moderation**: ban, temp ban, kick, timeout, warn and purge with filters. Warnings escalate on their own, and every action gets a numbered case. Also mod notes, lockdowns, mass bans and ban appeals.
 - **Protection**: automod for invites, spam, scam links, caps, zalgo and copy-paste floods, plus anti-raid, a minimum account age, verification and nickname cleanup
 - **Leveling**: XP for chatting and voice time, rank cards, all-time/weekly/monthly leaderboards, role rewards, XP multipliers and double XP events
-- **Economy**: wallet and bank, daily rewards, jobs, a shop with items and roles, a weekly lottery, and blackjack, slots, roulette, crash, mines and more
+- **Economy**: wallet and bank, daily rewards, jobs, a shop with items and roles, a weekly lottery, and blackjack, slots, roulette, dice, crash, mines and more
 - **Community**: tickets, modmail, giveaways, suggestions, starboard, role panels, reaction roles, birthdays, invite tracking, booster roles, tags and AFK
 - **Fun**: Connect 4, Wordle, hangman, battleship, memory, minesweeper, tic-tac-toe, type racing, trivia, pets, marriages, party games and text toys
 - **Utility**: reminders, todo lists, weather, translate, unit and currency conversion, lookups (GitHub, npm, Wikipedia, anime, Steam and more), QR codes, snipe and server stats

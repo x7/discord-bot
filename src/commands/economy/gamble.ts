@@ -40,6 +40,19 @@ function rouletteColor(n: number) {
     return REDS.has(n) ? "red" : "black";
 }
 
+const DICE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+const DICE_PAYS: Record<string, { pays: number; wins: (total: number) => boolean }> = {
+    under: { pays: 2.3, wins: total => total < 7 },
+    seven: { pays: 5.8, wins: total => total === 7 },
+    over: { pays: 2.3, wins: total => total > 7 }
+};
+
+export function dicePays(call: string, total: number) {
+    const rule = DICE_PAYS[call];
+
+    return rule && rule.wins(total) ? rule.pays : 0;
+}
+
 const ROULETTE_WORDS = ["red", "black", "green", "odd", "even"];
 
 export function validRouletteCall(call: string) {
@@ -92,6 +105,17 @@ async function roulette(interaction: GuildInteraction, bet: number) {
     await reveal(interaction, pending, `${pending} ${dot} **${n}**. ${outcome(interaction.guildId, bet, won, total)}`);
 }
 
+async function dice(interaction: GuildInteraction, bet: number) {
+    const call = interaction.options.getString("pick", true);
+    const rolls = [randInt(1, 6), randInt(1, 6)];
+    const total = rolls[0] + rolls[1];
+    const won = Math.floor(bet * dicePays(call, total));
+    const balance = payout(interaction.guildId, interaction.user.id, won);
+    const pending = `🎲 *you bet ${bet.toLocaleString("en-US")} on ${call === "seven" ? "exactly 7" : `${call} 7`}, rolling...*`;
+
+    await reveal(interaction, pending, `${pending} ${DICE[rolls[0] - 1]} ${DICE[rolls[1] - 1]} **${total}**. ${outcome(interaction.guildId, bet, won, balance)}`);
+}
+
 async function blackjack(interaction: GuildInteraction, bet: number) {
     const game = dealBlackjack(interaction.guildId, interaction.user.id, bet);
     const key = blackjackGames.create(game);
@@ -116,7 +140,7 @@ async function mines(interaction: GuildInteraction, bet: number) {
     await interaction.reply(asMessage(minesCard(game, minesGames.create(game))));
 }
 
-const games = { coinflip, slots, roulette, blackjack, crash, highlow, mines };
+const games = { coinflip, slots, roulette, dice, blackjack, crash, highlow, mines };
 
 const game = (name: string, description: string, extra?: (sub: SlashCommandSubcommandBuilder) => SlashCommandSubcommandBuilder) => (sub: SlashCommandSubcommandBuilder) => {
     sub.setName(name).setDescription(description).addIntegerOption(betOption);
@@ -134,6 +158,12 @@ export default defineCommand({
         .addSubcommand(game("slots", "Spin the slots, 3 of a kind pays 5x and 💎💎💎 pays 10x"))
         .addSubcommand(game("roulette", "Bet on a colour, odd or even, or a number", sub => sub
             .addStringOption(opt => opt.setName("on").setDescription("red, black, green, odd, even, or a number 0-36").setRequired(true).setAutocomplete(true))))
+        .addSubcommand(game("dice", "Roll two dice, under or over 7 pays 2.3x and exactly 7 pays 5.8x", sub => sub
+            .addStringOption(opt => opt.setName("pick").setDescription("What the total will be").setRequired(true).addChoices(
+                { name: "Under 7", value: "under" },
+                { name: "Exactly 7", value: "seven" },
+                { name: "Over 7", value: "over" }
+            ))))
         .addSubcommand(game("blackjack", "Beat the dealer without going over 21"))
         .addSubcommand(game("crash", "Cash out before the multiplier crashes"))
         .addSubcommand(game("highlow", "Guess if the next card is higher or lower"))
