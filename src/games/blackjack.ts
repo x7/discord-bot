@@ -33,13 +33,18 @@ export function settleBlackjack(game: Blackjack) {
     const player = handValue(game.player);
     const dealer = handValue(game.dealer);
     const natural = player === 21 && game.player.length === 2;
+    const dealerNatural = dealer === 21 && game.dealer.length === 2;
 
     if(player > 21) {
         return { won: 0, text: "Bust!" };
     }
 
-    if(natural && !(dealer === 21 && game.dealer.length === 2)) {
+    if(natural && !dealerNatural) {
         return { won: Math.floor(game.bet * 2.5), text: "Blackjack!" };
+    }
+
+    if(dealerNatural && !natural) {
+        return { won: 0, text: "Dealer has blackjack." };
     }
 
     if(dealer > 21 || player > dealer) {
