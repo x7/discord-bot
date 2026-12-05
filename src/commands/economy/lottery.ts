@@ -58,9 +58,15 @@ async function start(interaction: GuildInteraction) {
     }
 
     const channel = interaction.options.getChannel("channel") ?? interaction.channel;
-    const drawAt = new Date(Date.now() + LOTTERY_EVERY);
+    const running = getLottery(interaction.guildId);
+    const drawAt = running?.drawAt ?? new Date(Date.now() + LOTTERY_EVERY);
 
     startLottery(interaction.guildId, channel!.id, drawAt);
+
+    if(running) {
+        await interaction.reply(cardMessage({ title: "Lottery updated", color: GREEN, body: `Winners get announced in ${channel} now, the next draw is still ${timestamp(drawAt.getTime())}.` }));
+        return;
+    }
 
     await interaction.reply(cardMessage({ title: "Lottery started", color: GREEN, body: `Draws happen every week in ${channel}, the first one is ${timestamp(drawAt.getTime())}.` }));
 }
