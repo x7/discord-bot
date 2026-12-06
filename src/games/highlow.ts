@@ -27,7 +27,7 @@ export const drawRank = () => randInt(1, 13);
 export function odds(current: number, dir: "higher" | "lower") {
     const winning = dir === "higher" ? 13 - current : current - 1;
 
-    return winning / 12;
+    return winning / 13;
 }
 
 export function guessPays(current: number, dir: "higher" | "lower") {
