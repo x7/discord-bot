@@ -141,6 +141,7 @@ export async function handleVoiceButton(interaction: ButtonInteraction<"cached">
         }
 
         setTempOwner(channelId, interaction.user.id);
+        await channel.permissionOverwrites.delete(row.ownerId, "Temp voice claimed").catch(() => null);
         await channel.permissionOverwrites.edit(interaction.user.id, { ManageChannels: true, MoveMembers: true, Connect: true });
         await done(interaction, "👑 It's yours now.");
         return;
