@@ -19,6 +19,7 @@ import { replyNotice } from "../handlers/interactions.js";
 import { asMessage, card } from "../utils/card.js";
 import { GREY } from "../utils/colors.js";
 import { customId } from "../utils/customId.js";
+import { withLock } from "../utils/locks.js";
 import { compact } from "../utils/text.js";
 import { timestamp } from "../utils/time.js";
 
@@ -70,7 +71,7 @@ export async function createPrivateChannel(guild: Guild, opts: PrivateChannel) {
     });
 }
 
-async function openTicket(interaction: TicketInteraction) {
+async function startTicket(interaction: TicketInteraction) {
     const existing = openTicketFor(interaction.guildId, interaction.user.id);
 
     if(existing && interaction.guild.channels.cache.has(existing.channelId)) {
@@ -106,6 +107,8 @@ async function openTicket(interaction: TicketInteraction) {
 
     await interaction.editReply(`Your ticket is open: ${channel}`);
 }
+
+const openTicket = (interaction: TicketInteraction) => withLock(`ticket:${interaction.guildId}:${interaction.user.id}`, () => startTicket(interaction));
 
 async function fetchAll(channel: TextChannel) {
     const ret: Message[] = [];
