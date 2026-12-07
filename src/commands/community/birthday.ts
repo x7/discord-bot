@@ -2,7 +2,7 @@ import { ChatInputCommandInteraction, InteractionContextType, SlashCommandBuilde
 import { getBirthday, guildBirthdays, removeBirthday, setBirthday } from "../../db/birthdays.js";
 import { getSettings } from "../../db/settings.js";
 import { notInGuild, replyNotice } from "../../handlers/interactions.js";
-import { daysIn, formatBirthday, MONTHS } from "../../services/birthdays.js";
+import { birthdayDate, daysIn, formatBirthday, MONTHS } from "../../services/birthdays.js";
 import { defineCommand } from "../../types.js";
 import { cardMessage } from "../../utils/card.js";
 import { GREEN } from "../../utils/colors.js";
@@ -11,10 +11,10 @@ type Guild = ChatInputCommandInteraction<"cached">;
 
 export function daysUntil(month: number, day: number, now = new Date()) {
     const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-    let next = Date.UTC(now.getUTCFullYear(), month - 1, day);
+    let next = birthdayDate(now.getUTCFullYear(), month, day);
 
     if(next < today) {
-        next = Date.UTC(now.getUTCFullYear() + 1, month - 1, day);
+        next = birthdayDate(now.getUTCFullYear() + 1, month, day);
     }
 
     return Math.round((next - today) / 86_400_000);

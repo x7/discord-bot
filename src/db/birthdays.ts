@@ -22,4 +22,4 @@ export function birthdaysToCelebrate(month: number, day: number, year: number) {
 
 export const markCelebrated = (guildId: string, userId: string, year: number) => db.update(birthdays).set({ lastYear: year }).where(forUser(guildId, userId)).run();
 
-export const celebratedBefore = (year: number, month: number, day: number) => db.select().from(birthdays).where(and(eq(birthdays.lastYear, year), or(ne(birthdays.month, month), ne(birthdays.day, day)))).all();
+export const celebratedIn = (year: number) => db.select().from(birthdays).where(eq(birthdays.lastYear, year)).all();
