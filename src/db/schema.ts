@@ -238,7 +238,8 @@ export const appeals = sqliteTable("appeals", {
 export const lockdownChannels = sqliteTable("lockdown_channels", {
     guildId: text("guild_id").notNull(),
     channelId: text("channel_id").notNull(),
-    previous: text("previous").$type<"allow" | "deny" | "neutral">().notNull()
+    previous: text("previous").$type<"allow" | "deny" | "neutral">().notNull(),
+    previousConnect: text("previous_connect").$type<"allow" | "deny" | "neutral">().notNull().default("neutral")
 }, table => [primaryKey({ columns: [table.guildId, table.channelId] })]);
 
 export const savedRoles = sqliteTable("saved_roles", {

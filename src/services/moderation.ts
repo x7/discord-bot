@@ -8,6 +8,7 @@ import {
     GuildMember,
     OverwriteType,
     PermissionFlagsBits,
+    PermissionOverwrites,
     User
 } from "discord.js";
 import { addCase, Case, expiredCases, resolveCase } from "../db/cases.js";
@@ -81,12 +82,12 @@ export async function autoPunish(member: GuildMember, action: AutoAction, reason
 
 const lockableTypes = [ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildForum, ChannelType.GuildVoice, ChannelType.GuildStageVoice];
 
-function previousState(allow: boolean, deny: boolean): LockedChannel["previous"] {
-    if(allow) {
+function previousState(overwrite: PermissionOverwrites | undefined, flag: bigint): LockedChannel["previous"] {
+    if(overwrite?.allow.has(flag)) {
         return "allow";
     }
 
-    return deny ? "deny" : "neutral";
+    return overwrite?.deny.has(flag) ? "deny" : "neutral";
 }
 
 export async function lockServer(guild: Guild, reason: string) {
@@ -100,12 +101,12 @@ export async function lockServer(guild: Guild, reason: string) {
         }
 
         const overwrite = channel.permissionOverwrites.cache.get(everyone.id);
-        const allow = overwrite?.allow.has(PermissionFlagsBits.SendMessages) ?? false;
-        const deny = overwrite?.deny.has(PermissionFlagsBits.SendMessages) ?? false;
+        const previous = previousState(overwrite, PermissionFlagsBits.SendMessages);
+        const previousConnect = previousState(overwrite, PermissionFlagsBits.Connect);
         const done = await channel.permissionOverwrites.edit(everyone, { SendMessages: false, Connect: false }, { reason, type: OverwriteType.Role }).then(() => true).catch(() => false);
 
         if(done) {
-            saved.push({ guildId: guild.id, channelId: channel.id, previous: previousState(allow, deny) });
+            saved.push({ guildId: guild.id, channelId: channel.id, previous, previousConnect });
         }
     }
 
@@ -127,8 +128,8 @@ export async function unlockServer(guild: Guild, reason: string) {
             continue;
         }
 
-        const value = restoreValue[row.previous];
-        const ok = await channel.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: value, Connect: null }, { reason }).then(() => true).catch(() => false);
+        const changes = { SendMessages: restoreValue[row.previous], Connect: restoreValue[row.previousConnect] };
+        const ok = await channel.permissionOverwrites.edit(guild.roles.everyone, changes, { reason }).then(() => true).catch(() => false);
         restored += ok ? 1 : 0;
     }
 

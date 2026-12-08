@@ -1,0 +1,1 @@
+ALTER TABLE `lockdown_channels` ADD `previous_connect` text DEFAULT 'neutral' NOT NULL;
