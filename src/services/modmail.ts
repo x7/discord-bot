@@ -3,6 +3,7 @@ import { getSettings } from "../db/settings.js";
 import { createTicket, openModmailFor, openTicketFor, Ticket, ticketByChannel } from "../db/tickets.js";
 import { asMessage, card } from "../utils/card.js";
 import { customId } from "../utils/customId.js";
+import { withLock } from "../utils/locks.js";
 import { SessionStore } from "../utils/sessions.js";
 import { closeButton, createPrivateChannel } from "./tickets.js";
 
@@ -77,7 +78,7 @@ async function deliver(guild: Guild, message: Message, content: Pending) {
     await message.react("✅").catch(() => null);
 }
 
-export async function onDirectMessage(message: Message) {
+async function handleDirectMessage(message: Message) {
     const content = { content: message.content.slice(0, 3000), files: message.attachments.map(a => a.url) };
     const open = openModmailFor(message.author.id);
 
@@ -110,6 +111,8 @@ export async function onDirectMessage(message: Message) {
 
     await message.reply({ content: "You share a few servers with me, which staff team should get this?", components: [new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(menu)] });
 }
+
+export const onDirectMessage = (message: Message) => withLock(`modmail:${message.author.id}`, () => handleDirectMessage(message));
 
 export async function pickModmailServer(interaction: StringSelectMenuInteraction, key: string) {
     const content = pending.end(key);
