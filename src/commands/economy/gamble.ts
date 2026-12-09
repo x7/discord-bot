@@ -64,7 +64,7 @@ export function roulettePays(call: string, n: number) {
     const rules: Record<string, () => number> = {
         red: () => color === "red" ? 2 : 0,
         black: () => color === "black" ? 2 : 0,
-        green: () => n === 0 ? 14 : 0,
+        green: () => n === 0 ? 36 : 0,
         even: () => n !== 0 && n % 2 === 0 ? 2 : 0,
         odd: () => n % 2 === 1 ? 2 : 0
     };
