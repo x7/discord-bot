@@ -1,5 +1,5 @@
 import type { Client } from "discord.js";
-import { birthdaysToCelebrate, celebratedIn, markCelebrated } from "../db/birthdays.js";
+import { Birthday, birthdaysToCelebrate, celebratedIn, markCelebrated } from "../db/birthdays.js";
 import { getSettings } from "../db/settings.js";
 import { cardMessage } from "../utils/card.js";
 import { sendToChannel } from "../utils/channels.js";
@@ -30,18 +30,32 @@ export function todaysBirthdays(now: Date) {
     return [[month, day]];
 }
 
+async function endBirthday(client: Client, row: Birthday) {
+    const roleId = getSettings(row.guildId).birthdayRoleId;
+    const guild = client.guilds.cache.get(row.guildId);
+
+    if(!roleId || !guild) {
+        return;
+    }
+
+    const member = await guild.members.fetch(row.userId).catch(() => null);
+
+    if(!member?.roles.cache.has(roleId)) {
+        return;
+    }
+
+    await member.roles.remove(roleId, "Birthday is over").catch(() => null);
+}
+
 export async function celebrateBirthdays(client: Client, now = new Date()) {
     const year = now.getUTCFullYear();
     const today = todaysBirthdays(now);
     const isToday = (row: { month: number; day: number }) => today.some(([m, d]) => row.month === m && row.day === d);
-    const over = celebratedIn(year).filter(r => !isToday(r) && ownsGuild(client, r.guildId));
+    const over = [...celebratedIn(year), ...celebratedIn(year - 1)].filter(r => !isToday(r) && ownsGuild(client, r.guildId));
     const due = today.flatMap(([m, d]) => birthdaysToCelebrate(m, d, year)).filter(r => ownsGuild(client, r.guildId));
 
     for(const row of over) {
-        const roleId = getSettings(row.guildId).birthdayRoleId;
-        const member = roleId ? await client.guilds.cache.get(row.guildId)?.members.fetch(row.userId).catch(() => null) : null;
-
-        await member?.roles.remove(roleId!, "Birthday is over").catch(() => null);
+        await endBirthday(client, row);
     }
 
     for(const row of due) {
