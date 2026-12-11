@@ -19,7 +19,7 @@ export const guildGiveaways = (guildId: string) => db.select().from(giveaways).w
 export const dueGiveaways = (now: Date) => db.select().from(giveaways).where(and(eq(giveaways.ended, false), lte(giveaways.endsAt, now))).all();
 
 export function markEnded(id: number) {
-    db.update(giveaways).set({ ended: true, endsAt: new Date() }).where(eq(giveaways.id, id)).run();
+    return db.update(giveaways).set({ ended: true, endsAt: new Date() }).where(and(eq(giveaways.id, id), eq(giveaways.ended, false))).run().changes > 0;
 }
 
 export function toggleEntry(giveawayId: number, userId: string) {

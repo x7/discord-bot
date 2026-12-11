@@ -65,7 +65,10 @@ export async function announceWinners(client: Client, giveaway: Giveaway, winner
 }
 
 export async function endGiveaway(client: Client, giveaway: Giveaway) {
-    markEnded(giveaway.id);
+    if(!markEnded(giveaway.id)) {
+        return;
+    }
+
     await announceWinners(client, { ...giveaway, ended: true }, pickWinners(giveaway));
 }
 
