@@ -113,6 +113,30 @@ async function resolveValue(message: Message<true>, type: ApplicationCommandOpti
 
 class MissingOption extends Error {}
 
+type Limits = { min_value?: number; max_value?: number; min_length?: number; max_length?: number };
+
+export function limitProblem(opt: APIApplicationCommandOption, value: Resolved) {
+    const lim = opt as Limits;
+
+    if(typeof value === "number" && lim.min_value !== undefined && value < lim.min_value) {
+        return `\`${opt.name}\` has to be at least ${lim.min_value}.`;
+    }
+
+    if(typeof value === "number" && lim.max_value !== undefined && value > lim.max_value) {
+        return `\`${opt.name}\` can't be more than ${lim.max_value}.`;
+    }
+
+    if(typeof value === "string" && lim.min_length !== undefined && value.length < lim.min_length) {
+        return `\`${opt.name}\` needs at least ${lim.min_length} characters.`;
+    }
+
+    if(typeof value === "string" && lim.max_length !== undefined && value.length > lim.max_length) {
+        return `\`${opt.name}\` can't be longer than ${lim.max_length} characters.`;
+    }
+
+    return null;
+}
+
 async function resolveAll(message: Message<true>, parsed: Parsed & { leaf: APIApplicationCommandOption[] }) {
     const resolved = new Map<string, Resolved>();
     const members = new Map<string, unknown>();
@@ -281,6 +305,13 @@ export async function runPrefixCommand(message: Message<true>) {
     }
 
     const { resolved, members } = await resolveAll(message, parsed);
+    const problem = parsed.leaf.map(o => limitProblem(o, resolved.get(o.name) ?? null)).find(Boolean);
+
+    if(problem) {
+        await message.reply({ content: problem, allowedMentions: { parse: [] } });
+        return true;
+    }
+
     const shim = createShim(message, command, parsed, resolved, members) as unknown as ChatInputCommandInteraction;
 
     await guard(shim, `${prefix}${command.data.name}`, async () => {
