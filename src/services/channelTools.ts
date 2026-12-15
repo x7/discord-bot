@@ -1,4 +1,4 @@
-import { ChannelType, Client, Message } from "discord.js";
+import { ChannelType, Client, Message, SnowflakeUtil } from "discord.js";
 import { getSettings } from "../db/settings.js";
 import { allAutoDelete } from "../db/channels.js";
 import { logger } from "../utils/logger.js";
@@ -30,9 +30,10 @@ export async function sweepAutoDelete(client: Client) {
             continue;
         }
 
-        const messages = await channel.messages.fetch({ limit: 100 }).catch(() => null);
         const now = Date.now();
-        const old = messages?.filter(m => !m.pinned && now - m.createdTimestamp > rule.seconds * 1000 && now - m.createdTimestamp < BULK_LIMIT);
+        const cutoff = SnowflakeUtil.generate({ timestamp: now - rule.seconds * 1000 }).toString();
+        const messages = await channel.messages.fetch({ limit: 100, before: cutoff }).catch(() => null);
+        const old = messages?.filter(m => !m.pinned && now - m.createdTimestamp < BULK_LIMIT);
 
         if(old?.size) {
             await channel.bulkDelete(old, true).catch(err => logger.warn(`Auto delete in ${rule.guildId} failed:`, err.message));
