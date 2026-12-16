@@ -3,9 +3,10 @@ import { ChannelGame, getChannelGame, updateChannelGame } from "../db/channels.j
 import { logger } from "../utils/logger.js";
 
 export function judgeCount(game: Pick<ChannelGame, "count" | "lastUserId">, content: string, userId: string) {
-    const n = Number(content.trim().split(/\s/)[0]);
+    const first = content.trim().split(/\s/)[0];
+    const n = Number(first);
 
-    if(!Number.isInteger(n)) {
+    if(!first || !Number.isInteger(n)) {
         return null;
     }
 
