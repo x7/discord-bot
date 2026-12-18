@@ -28,7 +28,7 @@ function parseTime(input: string) {
         return trimmed.length > 10 ? Number(trimmed) : Number(trimmed) * 1000;
     }
 
-    const parsed = Date.parse(hasZone(trimmed) ? trimmed : `${trimmed} UTC`);
+    const parsed = Date.parse(hasZone(trimmed) ? trimmed : `${trimmed.replace(/(\d)T(\d)/i, "$1 $2")} UTC`);
 
     return Number.isNaN(parsed) ? null : parsed;
 }
