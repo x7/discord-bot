@@ -46,7 +46,7 @@ export const trackerSize = () => recent.size;
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-const hasWord = (content: string, word: string) => new RegExp(`(^|\\W)${escape(word)}($|\\W)`, "i").test(content);
+const hasWord = (content: string, word: string) => new RegExp(`(?<![\\p{L}\\p{N}\\p{M}_])${escape(word)}(?![\\p{L}\\p{N}\\p{M}_])`, "iu").test(content);
 
 function track(message: Message<true>) {
     const key = `${message.guildId}:${message.author.id}`;
