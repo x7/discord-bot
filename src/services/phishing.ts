@@ -31,11 +31,17 @@ export function setPhishingDomains(list: string[]) {
     loadedAt = Date.now();
 }
 
-const URL_HOST = /https?:\/\/([^\s/:?#]+)/gi;
+const URL_AUTHORITY = /https?:\/\/([^\s/\\?#]*)/gi;
+
+function linkHost(authority: string) {
+    const host = authority.slice(authority.lastIndexOf("@") + 1).toLowerCase();
+
+    return host.match(/^[a-z0-9.-]*/)![0].replace(/\.+$/, "");
+}
 
 export function findPhishing(content: string) {
-    for(const [, host] of content.matchAll(URL_HOST)) {
-        const parts = host.toLowerCase().split(".");
+    for(const [, authority] of content.matchAll(URL_AUTHORITY)) {
+        const parts = linkHost(authority).split(".");
 
         for(let i = 0; i < parts.length - 1; i++) {
             const candidate = parts.slice(i).join(".");
