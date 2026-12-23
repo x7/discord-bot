@@ -11,7 +11,7 @@ import {
     PermissionOverwrites,
     User
 } from "discord.js";
-import { addCase, Case, expiredCases, resolveCase } from "../db/cases.js";
+import { addCase, Case, expiredCases, resolveCase, resolveCases } from "../db/cases.js";
 import { clearLocked, LockedChannel, lockedChannels, saveLocked } from "../db/lockdown.js";
 import { getSettings } from "../db/settings.js";
 import { GREEN, ORANGE, RED } from "../utils/colors.js";
@@ -27,6 +27,10 @@ export type AutoAction = "timeout" | "kick" | "ban";
 type Ref = { id: string };
 
 export function recordCase(guild: Guild, target: Ref, moderator: Ref, action: string, reason: string | null, expiresAt?: Date | null) {
+    if(action === "ban") {
+        resolveCases(guild.id, target.id, "ban");
+    }
+
     return addCase({ guildId: guild.id, userId: target.id, moderatorId: moderator.id, action, reason, expiresAt });
 }
 
