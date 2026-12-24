@@ -1,4 +1,4 @@
-import { GuildMember, Message, PermissionFlagsBits } from "discord.js";
+import { GuildMember, Message, PartialMessage, PermissionFlagsBits } from "discord.js";
 import { getSettings, Settings } from "../db/settings.js";
 import { sendTemp } from "../utils/channels.js";
 import { ORANGE } from "../utils/colors.js";
@@ -22,6 +22,7 @@ const CAPS_RATIO = 0.7;
 const REPEAT_RUN = 10;
 const ZALGO_MARKS = 8;
 const TRACK_TTL = 60_000;
+const EDIT_WINDOW = 60_000;
 
 const recent = new Map<string, { at: number; channelId: string; content: string }[]>();
 
@@ -92,8 +93,8 @@ const checks: Check[] = [
     }
 ];
 
-export function findViolation(message: Message<true>, settings: Settings) {
-    const history = track(message);
+export function findViolation(message: Message<true>, settings: Settings, edited = false) {
+    const history = edited ? [] : track(message);
 
     for(const check of checks) {
         const found = check(message, settings, history);
@@ -130,14 +131,14 @@ async function punish(member: GuildMember, action: Settings["automodAction"], re
     return [`**Action** message deleted (case #${entry.id})`];
 }
 
-export async function runAutomod(message: Message<true>) {
+export async function runAutomod(message: Message<true>, edited = false) {
     const settings = getSettings(message.guildId);
 
     if(isExempt(message.member, message.channelId, settings)) {
         return false;
     }
 
-    const violation = findViolation(message, settings);
+    const violation = findViolation(message, settings, edited);
 
     if(!violation) {
         return false;
@@ -161,4 +162,20 @@ export async function runAutomod(message: Message<true>) {
     }), message.channelId);
 
     return true;
+}
+
+function contentChanged(before: Message | PartialMessage, after: Message) {
+    if(!before.partial) {
+        return before.content !== after.content;
+    }
+
+    return after.editedTimestamp !== null && Date.now() - after.editedTimestamp < EDIT_WINDOW;
+}
+
+export async function automodEdit(before: Message | PartialMessage, after: Message | PartialMessage) {
+    if(after.partial || !after.inGuild() || after.author.bot || after.webhookId || !contentChanged(before, after)) {
+        return false;
+    }
+
+    return runAutomod(after, true);
 }
