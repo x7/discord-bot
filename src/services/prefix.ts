@@ -137,22 +137,60 @@ export function limitProblem(opt: APIApplicationCommandOption, value: Resolved) 
     return null;
 }
 
+type Choice = { name: string; value: string | number };
+
+const choicesOf = (opt: APIApplicationCommandOption) => (opt as { choices?: Choice[] }).choices ?? [];
+
+export function pickChoice(choices: Choice[], raw: string) {
+    const wanted = raw.trim().toLowerCase();
+
+    return choices.find(c => String(c.value).toLowerCase() === wanted || c.name.toLowerCase() === wanted)?.value ?? null;
+}
+
+const choiceLabel = ({ name, value }: Choice) => name.toLowerCase() === String(value).toLowerCase() ? name : `${value} (${name})`;
+
+const expected: Partial<Record<ApplicationCommandOptionType, string>> = {
+    [T.Integer]: "a whole number",
+    [T.Number]: "a number",
+    [T.User]: "a mention or a user ID",
+    [T.Channel]: "a channel mention or ID from this server",
+    [T.Role]: "a role mention or ID from this server",
+    [T.Mentionable]: "a mention or an ID"
+};
+
+export function unreadable(opt: APIApplicationCommandOption) {
+    const choices = choicesOf(opt);
+
+    if(choices.length) {
+        return `\`${opt.name}\` has to be one of: ${choices.map(choiceLabel).join(", ")}.`;
+    }
+
+    return expected[opt.type] ? `\`${opt.name}\` has to be ${expected[opt.type]}.` : null;
+}
+
 async function resolveAll(message: Message<true>, parsed: Parsed & { leaf: APIApplicationCommandOption[] }) {
     const resolved = new Map<string, Resolved>();
     const members = new Map<string, unknown>();
+    let problem: string | null = null;
 
     for(const opt of parsed.leaf) {
         const raw = parsed.values.get(opt.name);
-        const value = raw === undefined ? null : await resolveValue(message, opt.type, raw);
+        const choices = choicesOf(opt);
+        const read = (text: string) => choices.length ? pickChoice(choices, text) : resolveValue(message, opt.type, text);
+        const value = raw === undefined ? null : await read(raw);
 
         resolved.set(opt.name, value);
+
+        if(raw !== undefined && value === null) {
+            problem ??= unreadable(opt);
+        }
 
         if(opt.type === T.User && value) {
             members.set(opt.name, await message.guild.members.fetch((value as { id: string }).id).catch(() => null));
         }
     }
 
-    return { resolved, members };
+    return { resolved, members, problem };
 }
 
 function optionsShim(parsed: Parsed, resolved: Map<string, Resolved>, members: Map<string, unknown>, message: Message<true>) {
@@ -304,8 +342,8 @@ export async function runPrefixCommand(message: Message<true>) {
         return true;
     }
 
-    const { resolved, members } = await resolveAll(message, parsed);
-    const problem = parsed.leaf.map(o => limitProblem(o, resolved.get(o.name) ?? null)).find(Boolean);
+    const { resolved, members, problem: badOption } = await resolveAll(message, parsed);
+    const problem = badOption ?? parsed.leaf.map(o => limitProblem(o, resolved.get(o.name) ?? null)).find(Boolean);
 
     if(problem) {
         await message.reply({ content: problem, allowedMentions: { parse: [] } });
