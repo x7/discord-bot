@@ -1,6 +1,6 @@
 import { and, asc, eq, lte } from "drizzle-orm";
 import { db } from "./index.js";
-import { autoDelete, channelGames, scheduledMessages, statsChannels, tempChannels } from "./schema.js";
+import { autoDelete, channelGames, channelLocks, scheduledMessages, statsChannels, tempChannels } from "./schema.js";
 
 export type StatsKind = typeof statsChannels.$inferSelect["kind"];
 export type ChannelGame = typeof channelGames.$inferSelect;
@@ -63,4 +63,5 @@ export function forgetChannel(channelId: string) {
     db.delete(statsChannels).where(eq(statsChannels.channelId, channelId)).run();
     db.delete(autoDelete).where(eq(autoDelete.channelId, channelId)).run();
     db.delete(channelGames).where(eq(channelGames.channelId, channelId)).run();
+    db.delete(channelLocks).where(eq(channelLocks.channelId, channelId)).run();
 }

@@ -4,11 +4,13 @@ import {
     GuildMember,
     InteractionContextType,
     PermissionFlagsBits,
+    PermissionOverwrites,
     Role,
     SlashCommandBuilder,
     SlashCommandStringOption,
     User
 } from "discord.js";
+import { getLock, LockedChannel, lockedChannels, removeLock, saveLock, setLockdownPrevious } from "../db/lockdown.js";
 import { notInGuild, replyNotice } from "../handlers/interactions.js";
 import { defineCommand } from "../types.js";
 import { CardOptions } from "./card.js";
@@ -115,6 +117,16 @@ export async function fetchTarget(interaction: GuildInteraction) {
     return member;
 }
 
+export function previousState(overwrite: PermissionOverwrites | undefined, flag: bigint): LockedChannel["previous"] {
+    if(overwrite?.allow.has(flag)) {
+        return "allow";
+    }
+
+    return overwrite?.deny.has(flag) ? "deny" : "neutral";
+}
+
+export const restoreValue = { allow: true, deny: false, neutral: null };
+
 const lockable = [ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildForum, ChannelType.GuildVoice, ChannelType.GuildStageVoice] as const;
 
 export async function lockChannel(interaction: GuildInteraction, locked: boolean) {
@@ -128,18 +140,49 @@ export async function lockChannel(interaction: GuildInteraction, locked: boolean
         return;
     }
 
-    const value = locked ? false : null;
+    const { everyone } = interaction.guild.roles;
+    const overwrite = channel.permissionOverwrites.cache.get(everyone.id);
+    const saved = getLock(id);
+    const lockdown = lockedChannels(interaction.guildId).find(row => row.channelId === id);
+    const audit = { reason: auditReason(interaction, reason) };
 
-    await channel.permissionOverwrites.edit(interaction.guild.roles.everyone, {
-        SendMessages: value,
-        SendMessagesInThreads: value,
-        CreatePublicThreads: value
-    }, { reason: auditReason(interaction, reason) });
+    if(locked) {
+        const stillLocked = saved && overwrite?.deny.has(PermissionFlagsBits.SendMessages);
+        const before = stillLocked ? saved : {
+            channelId: id,
+            guildId: interaction.guildId,
+            sendMessages: lockdown?.previous ?? previousState(overwrite, PermissionFlagsBits.SendMessages),
+            sendInThreads: previousState(overwrite, PermissionFlagsBits.SendMessagesInThreads),
+            createThreads: previousState(overwrite, PermissionFlagsBits.CreatePublicThreads)
+        };
+
+        await channel.permissionOverwrites.edit(everyone, { SendMessages: false, SendMessagesInThreads: false, CreatePublicThreads: false }, audit);
+        saveLock(before);
+        setLockdownPrevious(interaction.guildId, id, "deny");
+    } else if(saved) {
+        await channel.permissionOverwrites.edit(everyone, {
+            SendMessages: restoreValue[saved.sendMessages],
+            SendMessagesInThreads: restoreValue[saved.sendInThreads],
+            CreatePublicThreads: restoreValue[saved.createThreads]
+        }, audit);
+        removeLock(id);
+        setLockdownPrevious(interaction.guildId, id, saved.sendMessages);
+    } else if(lockdown) {
+        await channel.permissionOverwrites.edit(everyone, { SendMessages: restoreValue[lockdown.previous] }, audit);
+    } else {
+        await replyNotice(interaction, `I haven't locked ${channel}. If it's closed, open it in the channel's permission settings.`);
+        return;
+    }
 
     await report(interaction, {
         title: locked ? "🔒 Channel locked" : "🔓 Channel unlocked",
         color: locked ? RED : GREEN,
-        body: [`**Channel** ${channel}`, `**Reason** ${reason ?? "none given"}`, `**By** ${interaction.user}`]
+        body: [
+            `**Channel** ${channel}`,
+            `**Reason** ${reason ?? "none given"}`,
+            ...(locked ? [] : ["-# It went back to how it was before the lock"]),
+            `**By** ${interaction.user}`
+        ]
     });
 }
 

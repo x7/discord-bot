@@ -8,7 +8,6 @@ import {
     GuildMember,
     OverwriteType,
     PermissionFlagsBits,
-    PermissionOverwrites,
     User
 } from "discord.js";
 import { addCase, Case, expiredCases, resolveCase, resolveCases } from "../db/cases.js";
@@ -17,7 +16,7 @@ import { getSettings } from "../db/settings.js";
 import { GREEN, ORANGE, RED } from "../utils/colors.js";
 import { customId } from "../utils/customId.js";
 import { logger } from "../utils/logger.js";
-import { modCard } from "../utils/moderation.js";
+import { modCard, previousState, restoreValue } from "../utils/moderation.js";
 import { sendModLog } from "../utils/modlog.js";
 import { formatDuration } from "../utils/time.js";
 import { ownsGuild } from "../utils/shards.js";
@@ -86,14 +85,6 @@ export async function autoPunish(member: GuildMember, action: AutoAction, reason
 
 const lockableTypes = [ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildForum, ChannelType.GuildVoice, ChannelType.GuildStageVoice];
 
-function previousState(overwrite: PermissionOverwrites | undefined, flag: bigint): LockedChannel["previous"] {
-    if(overwrite?.allow.has(flag)) {
-        return "allow";
-    }
-
-    return overwrite?.deny.has(flag) ? "deny" : "neutral";
-}
-
 export async function lockServer(guild: Guild, reason: string) {
     const everyone = guild.roles.everyone;
     const targets = guild.channels.cache.filter(ch => lockableTypes.includes(ch.type) && !ch.isThread());
@@ -118,8 +109,6 @@ export async function lockServer(guild: Guild, reason: string) {
 
     return { locked: saved.length, total: targets.size };
 }
-
-const restoreValue = { allow: true, deny: false, neutral: null };
 
 export async function unlockServer(guild: Guild, reason: string) {
     const rows = lockedChannels(guild.id);

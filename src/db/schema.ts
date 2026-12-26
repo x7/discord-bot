@@ -242,6 +242,14 @@ export const lockdownChannels = sqliteTable("lockdown_channels", {
     previousConnect: text("previous_connect").$type<"allow" | "deny" | "neutral">().notNull().default("neutral")
 }, table => [primaryKey({ columns: [table.guildId, table.channelId] })]);
 
+export const channelLocks = sqliteTable("channel_locks", {
+    channelId: text("channel_id").primaryKey(),
+    guildId: text("guild_id").notNull(),
+    sendMessages: text("send_messages").$type<"allow" | "deny" | "neutral">().notNull(),
+    sendInThreads: text("send_in_threads").$type<"allow" | "deny" | "neutral">().notNull(),
+    createThreads: text("create_threads").$type<"allow" | "deny" | "neutral">().notNull()
+});
+
 export const savedRoles = sqliteTable("saved_roles", {
     guildId: text("guild_id").notNull(),
     userId: text("user_id").notNull(),
