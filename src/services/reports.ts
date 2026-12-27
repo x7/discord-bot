@@ -1,10 +1,11 @@
-import { ButtonBuilder, ButtonInteraction, ButtonStyle, MessageFlags, ModalSubmitInteraction, PermissionFlagsBits } from "discord.js";
+import { ButtonBuilder, ButtonInteraction, ButtonStyle, GuildMember, MessageFlags, ModalSubmitInteraction, PermissionFlagsBits } from "discord.js";
 import { getSettings } from "../db/settings.js";
 import { replyNotice } from "../handlers/interactions.js";
 import { asMessage, card } from "../utils/card.js";
 import { sendToChannel } from "../utils/channels.js";
 import { GREEN, GREY, ORANGE } from "../utils/colors.js";
 import { customId } from "../utils/customId.js";
+import { targetProblem } from "../utils/moderation.js";
 import { compact } from "../utils/text.js";
 import { timestamp } from "../utils/time.js";
 import { autoPunish } from "./moderation.js";
@@ -57,10 +58,21 @@ const needed = {
 
 type ReportAction = keyof typeof needed;
 
-async function runAction(interaction: ButtonInteraction<"cached">, action: ReportAction, channelId: string, messageId: string, userId: string) {
+function punishProblem(interaction: ButtonInteraction<"cached">, action: ReportAction, member: GuildMember) {
+    if(action === "ban") {
+        return targetProblem(interaction, member, "ban", member.bannable);
+    }
+
+    if(member.permissions.has(PermissionFlagsBits.Administrator)) {
+        return "Admins can't be timed out.";
+    }
+
+    return targetProblem(interaction, member, "time out", member.moderatable);
+}
+
+async function runAction(interaction: ButtonInteraction<"cached">, action: ReportAction, channelId: string, messageId: string, member: GuildMember | null) {
     const channel = interaction.guild.channels.cache.get(channelId);
     const message = channel?.isTextBased() ? await channel.messages.fetch(messageId).catch(() => null) : null;
-    const member = await interaction.guild.members.fetch(userId).catch(() => null);
     const reason = `Report handled by ${interaction.user.username}`;
 
     if(action === "dismiss") {
@@ -88,7 +100,16 @@ export async function handleReportButton(interaction: ButtonInteraction<"cached"
         return;
     }
 
-    const result = await runAction(interaction, action as ReportAction, channelId, messageId, userId);
+    const punishes = action === "timeout" || action === "ban";
+    const member = punishes ? await interaction.guild.members.fetch(userId).catch(() => null) : null;
+    const problem = member && punishProblem(interaction, action as ReportAction, member);
+
+    if(problem) {
+        await replyNotice(interaction, problem);
+        return;
+    }
+
+    const result = await runAction(interaction, action as ReportAction, channelId, messageId, member);
     const view = card({
         title: action === "dismiss" ? "🚩 Report dismissed" : "🚩 Report handled",
         color: action === "dismiss" ? GREY : GREEN,

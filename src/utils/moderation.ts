@@ -1,4 +1,5 @@
 import {
+    ButtonInteraction,
     ChannelType,
     ChatInputCommandInteraction,
     GuildMember,
@@ -30,7 +31,7 @@ export const reasonOption = (opt: SlashCommandStringOption) => opt
 
 export const auditReason = (interaction: GuildInteraction, reason: string | null) => `${interaction.user.username}: ${reason ?? "no reason given"}`;
 
-export function targetProblem(interaction: GuildInteraction, target: GuildMember, verb: string, canAct: boolean) {
+export function targetProblem(interaction: GuildInteraction | ButtonInteraction<"cached">, target: GuildMember, verb: string, canAct: boolean) {
     if(target.id === interaction.user.id) {
         return `You can't ${verb} yourself.`;
     }
