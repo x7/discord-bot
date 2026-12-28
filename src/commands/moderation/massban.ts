@@ -1,15 +1,24 @@
-import { InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { Guild, InteractionContextType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
 import { notInGuild, replyNotice } from "../../handlers/interactions.js";
 import { recordCase } from "../../services/moderation.js";
 import { defineCommand } from "../../types.js";
 import { RED } from "../../utils/colors.js";
-import { auditReason, reasonOption } from "../../utils/moderation.js";
+import { auditReason, reasonOption, targetProblem } from "../../utils/moderation.js";
 import { report } from "../../utils/modlog.js";
 import { compact } from "../../utils/text.js";
 
 const MAX = 200;
+const LOOKUP_SIZE = 100;
+const LOOKUP_TIMEOUT = 15_000;
 
 export const parseIds = (input: string) => [...new Set(input.match(/\d{17,20}/g) ?? [])];
+
+async function fetchMembers(guild: Guild, ids: string[]) {
+    const chunks = Array.from({ length: Math.ceil(ids.length / LOOKUP_SIZE) }, (_, i) => ids.slice(i * LOOKUP_SIZE, (i + 1) * LOOKUP_SIZE));
+    const found = await Promise.all(chunks.map(user => guild.members.fetch({ user, time: LOOKUP_TIMEOUT })));
+
+    return new Map(found.flatMap(members => [...members]));
+}
 
 export default defineCommand({
     data: new SlashCommandBuilder()
@@ -39,14 +48,21 @@ export default defineCommand({
             return;
         }
 
-        const protectedIds = ids.filter(id => {
-            const member = interaction.guild.members.cache.get(id);
+        await interaction.deferReply();
 
-            return member && (!member.bannable || member.roles.highest.position >= interaction.member.roles.highest.position);
+        const members = await fetchMembers(interaction.guild, ids).catch(() => null);
+
+        if(!members) {
+            await replyNotice(interaction, "I couldn't check who those users are, so nobody was banned. Try again in a moment.");
+            return;
+        }
+
+        const protectedIds = ids.filter(id => {
+            const member = members.get(id);
+
+            return member && targetProblem(interaction, member, "ban", member.bannable);
         });
         const targets = ids.filter(id => !protectedIds.includes(id));
-
-        await interaction.deferReply();
 
         const result = await interaction.guild.members.bulkBan(targets, { reason: auditReason(interaction, reason) }).catch(() => null);
         const banned = result?.bannedUsers ?? [];
