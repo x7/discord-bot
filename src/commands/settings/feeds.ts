@@ -61,7 +61,7 @@ async function add(interaction: Guild) {
     }
 
     const role = interaction.options.getRole("ping");
-    const feed = addFeed({ guildId: interaction.guildId, channelId: channel.id, kind, target, roleId: role?.id ?? null, lastSeen: seenMarker(kind, items) ?? null });
+    const feed = addFeed({ guildId: interaction.guildId, channelId: channel.id, kind, target, roleId: role?.id ?? null, lastSeen: seenMarker(kind, items) });
 
     await interaction.editReply(cardMessage({
         title: `Feed #${feed.id} added`,

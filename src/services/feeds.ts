@@ -144,6 +144,12 @@ const headline: Record<Feed["kind"], (feed: Feed) => string> = {
     twitch: feed => `🔴 ${feed.target} is live`
 };
 
+const SEEN_LIMIT = 100;
+
+const seenKey = (id: string) => id.replace(/\s+/g, " ").trim();
+
+const seenIds = (lastSeen: string | null) => lastSeen?.split("\n") ?? [];
+
 export function unseen(items: FeedItem[], lastSeen: string | null, kind: Feed["kind"]) {
     if(kind === "twitch") {
         return items.length && lastSeen !== "live" ? items : [];
@@ -153,24 +159,31 @@ export function unseen(items: FeedItem[], lastSeen: string | null, kind: Feed["k
         return [];
     }
 
-    const idx = items.findIndex(i => i.id === lastSeen);
+    const seen = new Set(seenIds(lastSeen));
+    const idx = items.findIndex(i => seen.has(seenKey(i.id)));
 
     return (idx === -1 ? items.slice(0, 1) : items.slice(0, idx)).reverse();
 }
 
-export function seenMarker(kind: Feed["kind"], items: FeedItem[]) {
+export function seenMarker(kind: Feed["kind"], items: FeedItem[], lastSeen: string | null = null) {
     if(kind === "twitch") {
         return items.length ? "live" : "offline";
     }
 
-    return items[0]?.id;
+    if(!items.length) {
+        return null;
+    }
+
+    const ids = new Set([...items.map(i => seenKey(i.id)), ...seenIds(lastSeen)]);
+
+    return [...ids].filter(Boolean).slice(0, SEEN_LIMIT).join("\n");
 }
 
 async function checkFeed(client: Client, feed: Feed) {
     const items = await sources[feed.kind](feed.target);
     const fresh = unseen(items, feed.lastSeen, feed.kind).slice(-3);
 
-    const seen = seenMarker(feed.kind, items);
+    const seen = seenMarker(feed.kind, items, feed.lastSeen);
 
     if(seen) {
         setFeedSeen(feed.id, seen);
