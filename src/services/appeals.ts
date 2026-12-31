@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonInteraction, ButtonStyle, MessageFlags, ModalBuilder, ModalSubmitInteraction, PermissionFlagsBits, TextInputBuilder, TextInputStyle } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonInteraction, ButtonStyle, DiscordAPIError, MessageFlags, ModalBuilder, ModalSubmitInteraction, PermissionFlagsBits, RESTJSONErrorCodes, TextInputBuilder, TextInputStyle } from "discord.js";
 import { addAppeal, getAppeal, pendingAppeal, setAppealStatus } from "../db/appeals.js";
 import { resolveCases } from "../db/cases.js";
 import { getSettings } from "../db/settings.js";
@@ -6,6 +6,7 @@ import { replyNotice } from "../handlers/interactions.js";
 import { asMessage, card } from "../utils/card.js";
 import { GREEN, RED, YELLOW } from "../utils/colors.js";
 import { customId } from "../utils/customId.js";
+import { logger } from "../utils/logger.js";
 import { recordCase } from "./moderation.js";
 
 export async function showAppealForm(interaction: ButtonInteraction, guildId: string) {
@@ -64,6 +65,20 @@ export async function submitAppeal(interaction: ModalSubmitInteraction, guildId:
     await interaction.reply({ content: "Your appeal was sent. You'll get a DM when staff decide.", flags: MessageFlags.Ephemeral });
 }
 
+async function liftBan(interaction: ButtonInteraction<"cached">, userId: string, reason: string) {
+    try {
+        await interaction.guild.members.unban(userId, reason);
+        return true;
+    } catch(err) {
+        if(err instanceof DiscordAPIError && err.code === RESTJSONErrorCodes.UnknownBan) {
+            return true;
+        }
+
+        logger.warn(`Unbanning ${userId} for an appeal failed:`, err instanceof Error ? err.message : err);
+        return false;
+    }
+}
+
 export async function decideAppeal(interaction: ButtonInteraction<"cached">, decision: "accept" | "deny", id: number) {
     const appeal = getAppeal(id);
 
@@ -81,7 +96,12 @@ export async function decideAppeal(interaction: ButtonInteraction<"cached">, dec
     setAppealStatus(id, accepted ? "accepted" : "denied");
 
     if(accepted) {
-        await interaction.guild.members.unban(appeal.userId, `Appeal #${id} accepted by ${interaction.user.username}`).catch(() => null);
+        if(!await liftBan(interaction, appeal.userId, `Appeal #${id} accepted by ${interaction.user.username}`)) {
+            setAppealStatus(id, "pending");
+            await replyNotice(interaction, "I couldn't unban them, so the appeal is still open. Check that I have the Ban Members permission and try again.");
+            return;
+        }
+
         resolveCases(interaction.guildId, appeal.userId, "ban");
         recordCase(interaction.guild, { id: appeal.userId }, interaction.user, "unban", `Appeal #${id} accepted`);
     }
