@@ -35,23 +35,24 @@ export default defineCommand({
             return;
         }
 
-        const user = await interaction.guild.members.unban(id, auditReason(interaction, reason)).catch(err => {
+        // unban() gives back null for people the bot hasn't loaded, so only the error says they weren't banned
+        const unbanned = await interaction.guild.members.unban(id, auditReason(interaction, reason)).then(() => true).catch(err => {
             if(err instanceof DiscordAPIError && err.code === RESTJSONErrorCodes.UnknownBan) {
-                return null;
+                return false;
             }
 
             throw err;
         });
 
-        if(!user) {
+        if(!unbanned) {
             await replyNotice(interaction, "That user isn't banned.");
             return;
         }
 
-        resolveCases(interaction.guildId, user.id, "ban");
-        const entry = recordCase(interaction.guild, user, interaction.user, "unban", reason);
+        resolveCases(interaction.guildId, id, "ban");
+        const entry = recordCase(interaction.guild, { id }, interaction.user, "unban", reason);
 
-        await report(interaction, modCard({ title: "Unbanned", caseId: entry.id, color: GREEN, target: user, moderator: interaction.user, reason }));
+        await report(interaction, modCard({ title: "Unbanned", caseId: entry.id, color: GREEN, target: { id }, moderator: interaction.user, reason }));
     },
 
     async autocomplete(interaction) {

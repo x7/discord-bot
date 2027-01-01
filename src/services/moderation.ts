@@ -140,15 +140,16 @@ async function expireBan(client: Client, entry: Case) {
         return;
     }
 
-    const user = await guild.members.unban(entry.userId, `Temp ban from case #${entry.id} ran out`).catch(() => null);
+    const unbanned = await guild.members.unban(entry.userId, `Temp ban from case #${entry.id} ran out`).then(() => true).catch(() => false);
 
-    if(!user) {
+    if(!unbanned) {
         return;
     }
 
-    const unban = recordCase(guild, user, client.user!, "unban", `Temp ban (case #${entry.id}) ran out`);
+    const target = { id: entry.userId };
+    const unban = recordCase(guild, target, client.user!, "unban", `Temp ban (case #${entry.id}) ran out`);
 
-    await sendModLog(guild, modCard({ title: `Temp ban ended · Case #${unban.id}`, color: GREEN, target: user, moderator: client.user!, reason: unban.reason }), "");
+    await sendModLog(guild, modCard({ title: `Temp ban ended · Case #${unban.id}`, color: GREEN, target, moderator: client.user!, reason: unban.reason }), "");
 }
 
 export async function expireTempBans(client: Client) {

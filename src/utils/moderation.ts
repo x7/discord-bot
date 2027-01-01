@@ -79,7 +79,7 @@ interface ResultOptions {
     title: string;
     caseId?: number;
     color: number;
-    target: User;
+    target: { id: string };
     moderator: User;
     reason: string | null;
     extra?: string[];
@@ -99,7 +99,7 @@ export function modCard({ title, caseId, color, target, moderator, reason, extra
         title: caseId ? `${title} · Case #${caseId}` : title,
         color,
         body: [
-            `**User** ${target} \`${target.id}\``,
+            `**User** <@${target.id}> \`${target.id}\``,
             ...extra,
             `**Reason** ${reason ?? "none given"}`,
             `**By** ${moderator}`
