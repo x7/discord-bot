@@ -4,13 +4,15 @@ import {
     ButtonStyle,
     ChannelType,
     Client,
+    DiscordAPIError,
     Guild,
     GuildMember,
     OverwriteType,
     PermissionFlagsBits,
+    RESTJSONErrorCodes,
     User
 } from "discord.js";
-import { addCase, Case, expiredCases, resolveCase, resolveCases } from "../db/cases.js";
+import { addCase, Case, expiredCases, getCase, resolveCase, resolveCases } from "../db/cases.js";
 import { clearLocked, LockedChannel, lockedChannels, saveLocked } from "../db/lockdown.js";
 import { getSettings } from "../db/settings.js";
 import { GREEN, ORANGE, RED } from "../utils/colors.js";
@@ -131,16 +133,34 @@ export async function unlockServer(guild: Guild, reason: string) {
     return { restored, total: rows.length };
 }
 
+const UNBAN_RETRY_MS = 5 * 60_000;
+
+const unbanRetries = new Map<number, number>();
+
 async function expireBan(client: Client, entry: Case) {
-    resolveCase(entry.id);
+    // earlier unbans in the same run can be slow, so a mod may have changed this ban since
+    if(getCase(entry.guildId, entry.id)?.resolved || Date.now() < (unbanRetries.get(entry.id) ?? 0)) {
+        return;
+    }
 
     const guild = client.guilds.cache.get(entry.guildId);
 
     if(!guild) {
+        resolveCase(entry.id);
         return;
     }
 
-    const unbanned = await guild.members.unban(entry.userId, `Temp ban from case #${entry.id} ran out`).then(() => true).catch(() => false);
+    const unbanned = await guild.members.unban(entry.userId, `Temp ban from case #${entry.id} ran out`).then(() => true).catch(err => {
+        if(err instanceof DiscordAPIError && err.code === RESTJSONErrorCodes.UnknownBan) {
+            return false;
+        }
+
+        unbanRetries.set(entry.id, Date.now() + UNBAN_RETRY_MS);
+        throw err;
+    });
+
+    unbanRetries.delete(entry.id);
+    resolveCase(entry.id);
 
     if(!unbanned) {
         return;
@@ -159,6 +179,6 @@ export async function expireTempBans(client: Client) {
             continue;
         }
 
-        await expireBan(client, entry).catch(err => logger.warn(`Unbanning case ${entry.id} failed:`, err.message));
+        await expireBan(client, entry).catch(err => logger.warn(`Ending the temp ban from case ${entry.id} failed:`, err.message));
     }
 }
